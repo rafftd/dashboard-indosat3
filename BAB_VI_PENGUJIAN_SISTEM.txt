@@ -1,0 +1,196 @@
+BAB VI
+PENGUJIAN SISTEM
+
+
+6.1 Metodologi Pengujian Sistem
+
+Pengujian sistem Dashboard Manajemen POSM/Matpro Indosat dilakukan guna menguji kemampuan sistem dalam melayani permintaan serta memastikan seluruh fitur berfungsi sesuai dengan kebutuhan yang telah ditentukan. Pengujian dilakukan menggunakan pendekatan multi-level testing untuk memastikan kualitas dan reliabilitas sistem. Metodologi pengujian mengacu pada standar pengembangan perangkat lunak dengan tiga tahapan utama yaitu unit testing, integration testing, dan user acceptance testing.
+
+Setiap tahapan pengujian dirancang untuk mengidentifikasi dan mengatasi potensi masalah pada level yang berbeda, mulai dari fungsi individual hingga interaksi antar komponen sistem secara menyeluruh. Pengujian dilakukan secara iteratif selama proses pengembangan untuk memastikan setiap fitur yang dikembangkan telah memenuhi spesifikasi kebutuhan yang telah ditetapkan.
+
+Lingkungan pengujian disiapkan secara terpisah dari environment production untuk meminimalkan risiko terhadap sistem yang sedang berjalan. Data testing menggunakan sample data yang menyerupai kondisi nyata operasional Indosat, termasuk berbagai jenis permintaan POSM, skenario approval workflow designer, assignment vendor dengan status produksi yang beragam, dan data purchase order dengan multiple items.
+
+Pengujian dilakukan terhadap sistem Dashboard Manajemen POSM/Matpro Indosat dengan memperhatikan beberapa hasil yang diharapkan berikut:
+
+a. Kemampuan sistem untuk melakukan autentikasi pengguna dengan role-based access control melalui fitur login.
+
+b. Kemampuan sistem untuk melakukan registrasi user baru dengan pemilihan role yang sesuai.
+
+c. Kemampuan sistem untuk menambahkan data permintaan POSM baru ke dalam database dengan lengkap termasuk file attachments.
+
+d. Kemampuan sistem untuk menampilkan daftar permintaan POSM dengan pagination dan filtering berdasarkan status.
+
+e. Kemampuan sistem untuk menampilkan detail permintaan POSM sesuai dengan role user yang mengakses.
+
+f. Kemampuan sistem untuk memperbarui data permintaan POSM yang masih berstatus pending dengan akurat.
+
+g. Kemampuan sistem untuk menghapus data permintaan POSM yang masih berstatus pending.
+
+h. Kemampuan sistem untuk melakukan approval permintaan POSM oleh Designer dengan validasi yang tepat.
+
+i. Kemampuan sistem untuk melakukan rejection permintaan POSM dengan alasan yang jelas dan tersimpan.
+
+j. Kemampuan sistem untuk assign vendor ke production task yang telah diapprove.
+
+k. Kemampuan sistem untuk update production status dari Start Produce hingga Selesai.
+
+l. Kemampuan sistem untuk menampilkan dashboard dengan statistik yang akurat sesuai role user.
+
+m. Kemampuan sistem untuk upload resi pengiriman oleh vendor dengan foto resi dan GPS screenshot.
+
+n. Kemampuan sistem untuk menampilkan daftar resi pengiriman dengan foreign key relationship yang benar.
+
+o. Kemampuan sistem untuk upload bukti penerimaan matpro oleh Markom Branch dengan multiple photos.
+
+p. Kemampuan sistem untuk menambahkan Purchase Order baru dengan dynamic form repeater untuk multiple items.
+
+q. Kemampuan sistem untuk menampilkan daftar Purchase Order dengan informasi lengkap.
+
+r. Kemampuan sistem untuk edit Purchase Order existing termasuk add dan remove items.
+
+s. Kemampuan sistem untuk delete Purchase Order dengan cascade delete semua items terkait.
+
+t. Kemampuan sistem untuk export Purchase Order ke Excel dengan multiple sheets dan filtering.
+
+u. Kemampuan sistem untuk menampilkan Purchase Order dalam mode read-only untuk role Sofie.
+
+v. Kemampuan sistem untuk menampilkan notification toast untuk setiap aksi dengan feedback yang jelas.
+
+w. Kemampuan sistem untuk menampilkan confirmation dialog sebelum operasi delete atau approval.
+
+x. Kemampuan sistem untuk melakukan validasi input di frontend dan backend dengan error message yang informatif.
+
+
+6.2 Skenario Pengujian
+
+Skenario pengujian sistem dilakukan melalui pengujian internal oleh penulis dan presentasi kepada tim pengelola sistem Indosat. Berikut adalah langkah pengujian yang dijalankan pada aplikasi Dashboard Manajemen POSM/Matpro Indosat:
+
+1. Pengguna membuka halaman login, memasukkan username dan password yang valid sesuai role yang dimiliki, lalu memastikan berhasil masuk ke dashboard sesuai role (Markom Branch, Designer, Vendor, Admin, atau Sofie).
+
+2. Pengguna dengan role Markom Branch mengisi formulir penambahan permintaan POSM baru dengan semua informasi yang diperlukan termasuk informasi branch, detail POSM, informasi pengiriman, upload file attachments (spreadsheet, PPT, foto), dan catatan tambahan, lalu menyimpan data tersebut. Verifikasi bahwa data permintaan baru muncul di dashboard dengan status Pending.
+
+3. Pengguna Markom Branch membuka halaman dashboard dan memastikan bahwa semua permintaan POSM yang telah dibuat ditampilkan dengan lengkap beserta statistik (Total Permintaan, Menunggu Persetujuan, Disetujui, Selesai) dan status badge dengan color coding yang benar.
+
+4. Pengguna Markom Branch memilih salah satu permintaan POSM dari daftar untuk melihat detailnya melalui modal. Verifikasi bahwa semua informasi permintaan yang dipilih ditampilkan dengan benar termasuk branch info, requester, deadline, alamat pengiriman, spesifikasi POSM, elemen wajib, file attachments, dan daftar resi pengiriman dari vendor.
+
+5. Pengguna Markom Branch membuka modal detail permintaan dengan status pending, lalu menghapus permintaan tersebut setelah confirmation dialog. Verifikasi bahwa permintaan tersebut tidak lagi muncul di daftar dan data terhapus dari database.
+
+6. Pengguna dengan role Designer membuka dashboard dan melihat tab Permintaan Masuk yang menampilkan daftar permintaan baru yang perlu di-review dengan statistik (Total Requests, Pending Approval, Urgent Requests). Verifikasi bahwa Days Left badge menggunakan color coding yang benar (merah untuk urgent, kuning untuk medium, hijau untuk normal priority).
+
+7. Pengguna Designer membuka modal detail permintaan untuk review informasi lengkap sebelum approval, memastikan semua data termasuk Purpose, POSM Type, Quantity, Finishing Type, dan Elemen Wajib (dengan yellow highlight) ditampilkan dengan jelas untuk decision making.
+
+8. Pengguna Designer melakukan approval permintaan dengan mengklik button ACC, confirmation dialog muncul, lalu sistem update status menjadi approved dengan mencatat approved_by dan approved_at timestamp. Verifikasi bahwa success notification muncul, tabel auto-refresh, dan permintaan move ke tab Riwayat Approval.
+
+9. Pengguna Designer melakukan rejection permintaan dengan mengklik button Reject, modal form muncul untuk input alasan penolakan (minimal 10 karakter), lalu submit rejection. Verifikasi bahwa status berubah menjadi rejected, rejection_reason tersimpan, dan alasan dapat dilihat oleh Markom Branch di detail modal.
+
+10. Pengguna Designer membuka tab Riwayat Approval, memilih permintaan yang sudah approved, lalu klik button Step untuk membuka modal Production Workflow Manager. Designer memilih vendor dari dropdown dan assign ke task tersebut. Verifikasi bahwa assigned_vendor_id terupdate dan production_status otomatis menjadi Start Produce.
+
+11. Pengguna Designer pada modal Production Workflow Manager melakukan update production status menjadi Selesai menggunakan radio button. Verifikasi bahwa production_status berubah menjadi completed, button Step berubah hijau dan disabled, serta validation mencegah complete jika vendor belum assigned.
+
+12. Pengguna dengan role Vendor membuka dashboard dan melihat statistik (Total Tasks Assigned, Tasks In Progress, Completed Shipments) serta tabel production tasks yang di-assign kepada vendor tersebut. Verifikasi bahwa hanya tasks dengan assigned_vendor_id sesuai ID vendor login yang ditampilkan.
+
+13. Pengguna Vendor membuka modal detail production task untuk melihat spesifikasi lengkap termasuk Branch, Requester Info, Purpose, POSM Type, Quantity, Finishing Type, Deadline, Alamat Pengiriman lengkap, Elemen Wajib (highlighted), dan link ke spreadsheet dan design reference.
+
+14. Pengguna Vendor mengisi form upload resi pengiriman dengan memilih request dari dropdown yang di-assign, input nomor resi tracking, informasi vendor (auto-fill), kontak, jenis item, jumlah, alamat (pre-fill editable), date picker tanggal pengiriman, dropdown status pengiriman, upload foto resi dan GPS screenshot (JPEG/PNG max 5MB dengan preview), dan textarea catatan. Verifikasi bahwa foreign key posm_request_id ter-link dengan benar ke tabel posm_requests.
+
+15. Pengguna Vendor setelah submit form upload resi memastikan data pengiriman muncul di section Riwayat Pengiriman dengan foto resi dan GPS screenshot sebagai thumbnail (lightbox untuk view full image). Verifikasi bahwa success notification muncul dan redirect ke dashboard.
+
+16. Pengguna Markom Branch membuka modal detail permintaan yang sudah ada vendor shipment dan melihat section Vendor Shipments yang menampilkan tabel resi dengan kolom Nomor Resi, Tanggal Kirim, Status Pengiriman (badge color coded), dan button Lihat Foto Resi dan Lihat GPS.
+
+17. Pengguna Markom Branch membuka form upload bukti penerimaan matpro setelah barang diterima, memilih permintaan dari dropdown yang sudah approved/completed, upload multiple photos bukti penerimaan, input tanggal penerimaan dengan date picker, dan textarea catatan kondisi barang. Verifikasi bahwa validasi tipe dan ukuran file bekerja dengan benar (JPEG/PNG max 5MB), preview gambar muncul sebelum submit.
+
+18. Pengguna dengan role Admin membuka dashboard Purchase Order dan melihat statistik (Total PO, Active PO, PO This Month, Total Items) serta tabel Purchase Orders dengan kolom nomor PO, judul, tanggal, RFS date, jenis item (comma-separated list), total items, dan aksi (Lihat Detail, Edit, Hapus). Verifikasi bahwa search bar, date range filter, dan Export to Excel tersedia di header.
+
+19. Pengguna Admin mengisi form create Purchase Order baru dengan Section Informasi PO (Nomor PO unique required, Judul PO, Tanggal PO, RFS Date, Checkbox Jenis Item, Input Jenis Lainnya conditional) dan Section Daftar Item menggunakan Dynamic Form Repeater untuk add multiple items (Nama Item, Deskripsi, Quantity, Satuan). Verifikasi bahwa validation frontend dan backend bekerja (minimum 1 item required, unique nomor PO, date logic validation RFS Date >= Tanggal PO).
+
+20. Pengguna Admin membuka modal detail Purchase Order dan melihat informasi lengkap PO (Nomor, Judul, Tanggal, RFS Date, Jenis Item) serta tabel items (Item, Deskripsi, Quantity, Satuan) dengan alternating row colors dan total items count di footer. Verifikasi bahwa button close dan auto-close saat klik luar modal berfungsi.
+
+21. Pengguna Admin membuka halaman edit Purchase Order dengan form pre-filled data existing, struktur sama dengan create namun Nomor PO readonly untuk referential integrity. Admin melakukan edit existing items inline, tambah new items, dan hapus items dengan confirmation dialog. Verifikasi bahwa track changes untuk audit trail bekerja dan confirmation dialog muncul jika unsaved changes saat klik Batal.
+
+22. Pengguna Admin melakukan delete Purchase Order dengan mengklik icon trash merah pada kolom aksi. Confirmation dialog 2-step muncul dengan display nomor PO dan jumlah items yang akan dihapus. Verifikasi bahwa cascade delete menghapus PO dan semua items terkait secara atomic, success message muncul, dan auto-refresh tabel setelah delete berhasil.
+
+23. Pengguna Admin mengklik button Export to Excel di header dashboard, modal filter muncul dengan options date range, checkbox jenis item, Include Items option, dan format Excel/CSV. Admin memilih kriteria dan melakukan export. Verifikasi bahwa file Excel dihasilkan dengan multiple sheets (Sheet 1 PO Summary, Sheet 2 Items Detail optional), auto-width columns, header styling, filter info di header, generated timestamp, dan filename format "PO_Export_YYYYMMDD_HHMMSS.xlsx".
+
+24. Pengguna dengan role Sofie membuka dashboard Purchase Order dalam mode read-only dan melihat statistik (Total PO, Recent PO, Upcoming RFS, Total Items) serta tabel PO identik dengan Admin. Verifikasi bahwa button aksi hanya menampilkan Lihat Detail tanpa Edit/Delete untuk enforce read-only policy, search dan filter date range tersedia, serta pure view access untuk role Sofie.
+
+25. Pengguna Sofie membuka modal detail Purchase Order dan melihat informasi lengkap dalam mode read-only dengan hanya button Close tersedia, optional Print dan Export This PO to PDF. Verifikasi bahwa read-only state enforced frontend dan backend, all fields non-editable.
+
+26. Pengguna melakukan logout dari sistem dengan mengklik button logout di navbar. Confirmation dialog muncul, setelah konfirmasi sistem clear session dan redirect ke halaman login dengan pesan berhasil logout.
+
+27. Pengguna melakukan testing responsive design dengan membuka aplikasi di berbagai device (desktop, tablet, mobile) dan memastikan navbar collapse to hamburger menu di mobile, tabel dengan horizontal scroll, modal dengan scrollable content, dan touch interface yang optimal.
+
+28. Pengguna melakukan testing toast notification system dengan melakukan berbagai aksi (create, update, delete, approve, reject) dan memastikan toast muncul di top-right corner, auto-dismiss 5 detik dengan fade animation, manual close button tersedia, icon dan color coding per type benar (green success, red error, blue info, yellow warning), dan stacking untuk multiple notifications bekerja.
+
+29. Pengguna melakukan testing loading spinner dan skeleton dengan melakukan operasi fetch data atau submit form dan memastikan spinner di center screen dengan semi-transparent overlay muncul, text "Memuat data..." atau "Sedang memproses..." ditampilkan, skeleton loader untuk tabel dengan shimmer effect muncul saat loading, dan button loading state dengan spinner untuk prevent double submission bekerja.
+
+30. Pengguna melakukan testing confirmation dialog modal untuk operasi penting (delete, approve, reject) dan memastikan overlay semi-transparent blocking interaction muncul, dialog centered dengan icon sesuai action, judul clear, message body detail consequence, button "Ya, Lanjutkan" dan "Batal" dengan clear labeling, keyboard shortcut Enter/Esc berfungsi, dan focus trap di modal mencegah keyboard navigation keluar modal.
+
+31. Pengguna melakukan testing pagination component di berbagai tabel dan memastikan Previous/Next buttons disabled di first/last page dengan benar, page numbers display dengan current page highlighted, info "Showing X to Y of Z entries" akurat, optional jump to page input bekerja, dan items per page dropdown (10, 25, 50, 100) mengupdate tampilan dengan benar.
+
+32. Pengguna melakukan testing validasi input dengan memasukkan data invalid atau kosong pada required fields dan memastikan error message muncul secara real-time di frontend, validasi backend mencegah data invalid masuk ke database, format validation bekerja (email, phone, date, numeric), file upload validation (type, size) mencegah upload file yang tidak sesuai, dan unique validation (nomor PO) mencegah duplikasi data.
+
+
+6.3 Evaluasi Pengujian
+
+Hasil pengujian dilakukan berdasarkan pengamatan terhadap perilaku sistem Dashboard Manajemen POSM/Matpro Indosat terhadap kasus skenario uji coba. Tabel 6.1 di bawah ini menjelaskan hasil uji coba terhadap aplikasi yang telah dikembangkan.
+
+Tabel 6.1 Hasil Evaluasi Pengujian
+
+Kriteria Pengujian	Hasil Pengujian
+
+Kemampuan sistem untuk melakukan autentikasi pengguna dengan role-based access control melalui fitur login.	Terpenuhi
+
+Kemampuan sistem untuk melakukan registrasi user baru dengan pemilihan role yang sesuai.	Terpenuhi
+
+Kemampuan sistem untuk menambahkan data permintaan POSM baru ke dalam database dengan lengkap termasuk file attachments.	Terpenuhi
+
+Kemampuan sistem untuk menampilkan daftar permintaan POSM dengan pagination dan filtering berdasarkan status.	Terpenuhi
+
+Kemampuan sistem untuk menampilkan detail permintaan POSM sesuai dengan role user yang mengakses.	Terpenuhi
+
+Kemampuan sistem untuk memperbarui data permintaan POSM yang masih berstatus pending dengan akurat.	Terpenuhi
+
+Kemampuan sistem untuk menghapus data permintaan POSM yang masih berstatus pending.	Terpenuhi
+
+Kemampuan sistem untuk melakukan approval permintaan POSM oleh Designer dengan validasi yang tepat.	Terpenuhi
+
+Kemampuan sistem untuk melakukan rejection permintaan POSM dengan alasan yang jelas dan tersimpan.	Terpenuhi
+
+Kemampuan sistem untuk assign vendor ke production task yang telah diapprove.	Terpenuhi
+
+Kemampuan sistem untuk update production status dari Start Produce hingga Selesai.	Terpenuhi
+
+Kemampuan sistem untuk menampilkan dashboard dengan statistik yang akurat sesuai role user.	Terpenuhi
+
+Kemampuan sistem untuk upload resi pengiriman oleh vendor dengan foto resi dan GPS screenshot.	Terpenuhi
+
+Kemampuan sistem untuk menampilkan daftar resi pengiriman dengan foreign key relationship yang benar.	Terpenuhi
+
+Kemampuan sistem untuk upload bukti penerimaan matpro oleh Markom Branch dengan multiple photos.	Terpenuhi
+
+Kemampuan sistem untuk menambahkan Purchase Order baru dengan dynamic form repeater untuk multiple items.	Terpenuhi
+
+Kemampuan sistem untuk menampilkan daftar Purchase Order dengan informasi lengkap.	Terpenuhi
+
+Kemampuan sistem untuk edit Purchase Order existing termasuk add dan remove items.	Terpenuhi
+
+Kemampuan sistem untuk delete Purchase Order dengan cascade delete semua items terkait.	Terpenuhi
+
+Kemampuan sistem untuk export Purchase Order ke Excel dengan multiple sheets dan filtering.	Terpenuhi
+
+Kemampuan sistem untuk menampilkan Purchase Order dalam mode read-only untuk role Sofie.	Terpenuhi
+
+Kemampuan sistem untuk menampilkan notification toast untuk setiap aksi dengan feedback yang jelas.	Terpenuhi
+
+Kemampuan sistem untuk menampilkan confirmation dialog sebelum operasi delete atau approval.	Terpenuhi
+
+Kemampuan sistem untuk melakukan validasi input di frontend dan backend dengan error message yang informatif.	Terpenuhi
+
+
+Berdasarkan hasil evaluasi pengujian pada Tabel 6.1, dapat disimpulkan bahwa seluruh kriteria pengujian yang telah ditetapkan untuk sistem Dashboard Manajemen POSM/Matpro Indosat telah terpenuhi dengan baik. Sistem berhasil menjalankan semua fungsi utama yang meliputi autentikasi role-based, manajemen permintaan POSM dengan workflow approval, assignment vendor dan tracking production status, upload resi pengiriman dengan foreign key relationship, upload bukti penerimaan matpro, manajemen Purchase Order dengan CRUD lengkap dan export Excel, read-only access untuk role Sofie, serta berbagai fitur global seperti toast notification, confirmation dialog, pagination, dan validasi input yang comprehensive.
+
+Pengujian menunjukkan bahwa sistem memiliki reliabilitas yang tinggi dalam menangani berbagai skenario penggunaan sesuai dengan role masing-masing user. Validasi input yang diterapkan di frontend dan backend terbukti efektif dalam mencegah data invalid masuk ke database. Fitur notification dan confirmation dialog memberikan feedback yang jelas dan mencegah accidental actions yang dapat merusak data. Implementasi foreign key relationship dan cascade delete memastikan integritas data terjaga dengan baik.
+
+Sistem juga menunjukkan performa yang optimal dengan penggunaan pagination untuk data besar, AJAX untuk operasi tanpa reload halaman, dan loading indicators yang informatif. Responsive design yang diimplementasikan memastikan aplikasi dapat diakses dengan baik dari berbagai device termasuk desktop, tablet, dan mobile dengan user experience yang konsisten.
+
+Secara keseluruhan, sistem Dashboard Manajemen POSM/Matpro Indosat telah memenuhi seluruh kebutuhan fungsional dan non-fungsional yang telah ditetapkan, siap untuk diimplementasikan dalam environment production, dan mampu mendukung workflow bisnis Indosat dalam mengelola permintaan POSM/Matpro dengan efisien dan terorganisir.

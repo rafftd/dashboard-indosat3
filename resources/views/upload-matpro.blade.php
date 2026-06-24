@@ -214,10 +214,6 @@
                                 <label class="block text-sm font-medium text-gray-700 mb-2">
                                     Matpro (Jenis Matpro + Judul PO) <span class="text-red-500">*</span>
                                 </label>
-                                <!-- Debug info -->
-                                @if(isset($currentUserId))
-                                    <div class="text-xs text-blue-600 mb-1">Debug: User ID Anda = {{ $currentUserId }}, PO Count = {{ count($purchaseOrders) }}</div>
-                                @endif
                                 <select
                                     name="matpro"
                                     id="matpro"
@@ -227,7 +223,7 @@
                                     @if(isset($purchaseOrders) && count($purchaseOrders) > 0)
                                         @foreach($purchaseOrders as $po)
                                             <option value="{{ implode(', ', $po->jenis_item) }} - {{ $po->judul_po }}">
-                                                {{ $po->nomor_po }}: {{ implode(', ', $po->jenis_item) }} - {{ $po->judul_po }} [ID:{{ $po->markom_branch_id }}]
+                                                {{ $po->nomor_po }}: {{ implode(', ', $po->jenis_item) }} - {{ $po->judul_po }}
                                             </option>
                                         @endforeach
                                     @else

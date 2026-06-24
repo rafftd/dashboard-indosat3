@@ -15,14 +15,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Disable foreign key checks
-        \DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        
         // Clear existing users first to avoid duplicates
         User::truncate();
-        
-        // Re-enable foreign key checks
-        \DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         
         // Create users for each role with must_change_password = false for testing
         User::create([
@@ -50,11 +44,11 @@ class DatabaseSeeder extends Seeder
         ]);
 
         User::create([
-            'name' => 'Marcomm Branch',
-            'email' => 'marcomm@indosat.com',
+            'name' => 'Markom Branch',
+            'email' => 'markom@indosat.com',
             'password' => bcrypt('password'),
-            'role' => User::ROLE_MARCOMM_BRANCH,
-            'must_change_password' => true, // Set to true so user must change password
+            'role' => User::ROLE_MARKOM_BRANCH,
+            'must_change_password' => true,
         ]);
 
         // Seed all data

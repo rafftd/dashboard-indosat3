@@ -123,7 +123,7 @@
                 <div class="info-accounts">
                     <div>• <strong>Administrasi:</strong> Administrasi</div>
                     <div>• <strong>Designer:</strong> Designer</div>
-                    <div>• <strong>Vendor:</strong> Vendor</div>
+                    <div>• <strong>Vendor Team:</strong> Vendor Team</div>
                     <div>• <strong>Marcomm:</strong> Marcomm Branch</div>
                 </div>
                 <p class="info-password">

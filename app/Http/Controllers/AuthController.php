@@ -72,6 +72,11 @@ class AuthController extends Controller
             return redirect()->route('posm-requests.index');
         }
         
+        // Redirect Vendor to production inbox
+        if (Auth::user()->isVendor()) {
+            return redirect()->route('vendor.production.index');
+        }
+        
         return view('dashboard');
     }
 

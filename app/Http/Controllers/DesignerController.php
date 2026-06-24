@@ -102,7 +102,8 @@ class DesignerController extends Controller
         $validated = $request->validate([
             'action' => 'required|in:approve,reject',
             'rejection_reason' => 'required_if:action,reject|nullable|string',
-            'production_status' => 'required_if:action,approve|nullable|in:start_produce,completed',
+            'production_status' => 'nullable|in:start_produce,completed',
+            'assigned_vendor_id' => 'nullable|exists:users,id',
         ]);
 
         $posmRequest = POSMRequest::findOrFail($id);
@@ -112,11 +113,16 @@ class DesignerController extends Controller
                 'status' => 'approved',
                 'approved_by' => Auth::id(),
                 'approved_at' => now(),
-                'production_status' => $validated['production_status'] ?? 'start_produce',
+                'production_status' => isset($validated['production_status']) ? $validated['production_status'] : null,
+                'assigned_vendor_id' => isset($validated['assigned_vendor_id']) ? $validated['assigned_vendor_id'] : null,
             ]);
 
-            $statusText = $validated['production_status'] === 'completed' ? 'Selesai' : 'Start Produce';
-            $message = "Permintaan berhasil disetujui dengan status \"{$statusText}\"!";
+            if (isset($validated['production_status']) && $validated['production_status']) {
+                $statusText = $validated['production_status'] === 'completed' ? 'Selesai' : 'Start Produce';
+                $message = "Permintaan berhasil disetujui dengan status \"{$statusText}\"!";
+            } else {
+                $message = 'Permintaan berhasil disetujui!';
+            }
         } else {
             $posmRequest->update([
                 'status' => 'rejected',

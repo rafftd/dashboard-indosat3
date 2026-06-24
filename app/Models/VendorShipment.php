@@ -11,6 +11,7 @@ class VendorShipment extends Model
 
     protected $fillable = [
         'user_id',
+        'posm_request_id',
         'resi_pengiriman',
         'nama_vendor',
         'kontak_vendor',
@@ -30,5 +31,10 @@ class VendorShipment extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+    
+    public function posmRequest()
+    {
+        return $this->belongsTo(POSMRequest::class, 'posm_request_id');
     }
 }

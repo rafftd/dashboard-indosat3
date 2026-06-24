@@ -4,14 +4,23 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\VendorShipment;
+use App\Models\POSMRequest;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class VendorShipmentController extends Controller
 {
     public function index()
     {
-        return view('vendor');
+        // Get production tasks assigned to this vendor
+        $productionTasks = POSMRequest::with(['user', 'approver'])
+            ->where('assigned_vendor_id', Auth::id())
+            ->where('status', 'approved')
+            ->orderBy('deadline', 'asc')
+            ->get();
+        
+        return view('vendor', compact('productionTasks'));
     }
 
     public function getData()
@@ -45,6 +54,7 @@ class VendorShipmentController extends Controller
     {
         try {
             $request->validate([
+                'posm_request_id' => 'required|exists:posm_requests,id',
                 'nama_vendor' => 'required|string|max:255',
                 'resi_pengiriman' => 'required|string|max:255',
                 'jenis_item' => 'required|string|max:255',
@@ -68,6 +78,7 @@ class VendorShipmentController extends Controller
 
             $shipment = VendorShipment::create([
                 'user_id' => auth()->id(),
+                'posm_request_id' => $request->posm_request_id,
                 'resi_pengiriman' => $request->resi_pengiriman,
                 'nama_vendor' => $request->nama_vendor,
                 'kontak_vendor' => null,

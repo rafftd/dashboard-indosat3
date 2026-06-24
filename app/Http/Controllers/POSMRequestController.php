@@ -52,12 +52,31 @@ class POSMRequestController extends Controller
             'purpose' => 'required|string',
             'posm_type' => 'required|string',
             'quantity' => 'required|integer|min:1',
+            'finishing_type' => 'required|string',
             'custom_size' => 'nullable|string',
-            'spreadsheet_link' => 'nullable|url',
-            'design_link' => 'nullable|url',
+            'spreadsheet_link' => 'nullable|string',
+            'design_link' => 'nullable|string',
+            'attachment_files.*' => 'nullable|file|mimes:xlsx,xls,pptx,ppt,pdf,doc,docx,zip,rar|max:10240',
             'mandatory_elements' => 'nullable|string',
             'notes' => 'nullable|string',
         ]);
+
+        // Handle multiple file uploads
+        $attachmentFileNames = [];
+        if ($request->hasFile('attachment_files')) {
+            $files = $request->file('attachment_files');
+            $maxFiles = 5;
+            $fileCount = 0;
+            
+            foreach ($files as $file) {
+                if ($fileCount >= $maxFiles) break;
+                
+                $fileName = time() . '_' . $fileCount . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', $file->getClientOriginalName());
+                $file->storeAs('posm-attachments', $fileName, 'public');
+                $attachmentFileNames[] = $fileName;
+                $fileCount++;
+            }
+        }
 
         // Create POSM Request
         $posmRequest = POSMRequest::create([
@@ -77,9 +96,11 @@ class POSMRequestController extends Controller
             'purpose' => $validated['purpose'],
             'posm_type' => $validated['posm_type'],
             'quantity' => $validated['quantity'],
+            'finishing_type' => $validated['finishing_type'],
             'custom_size' => $validated['custom_size'] ?? null,
             'spreadsheet_link' => $validated['spreadsheet_link'] ?? null,
             'design_link' => $validated['design_link'] ?? null,
+            'attachment_files' => !empty($attachmentFileNames) ? $attachmentFileNames : null,
             'mandatory_elements' => $validated['mandatory_elements'] ?? null,
             'notes' => $validated['notes'] ?? null,
             'status' => 'pending',
@@ -99,10 +120,17 @@ class POSMRequestController extends Controller
     {
         $request = POSMRequest::where('user_id', Auth::id())
             ->findOrFail($id);
+        
+        // Get vendor shipments directly linked to this POSM request
+        $vendorShipments = \App\Models\VendorShipment::where('posm_request_id', $request->id)
+            ->select('resi_pengiriman', 'nama_vendor', 'tanggal_pengiriman', 'status')
+            ->orderBy('tanggal_pengiriman', 'desc')
+            ->get();
             
         return response()->json([
             'success' => true,
-            'data' => $request
+            'data' => $request,
+            'vendor_shipments' => $vendorShipments
         ]);
     }
 

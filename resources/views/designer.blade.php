@@ -330,7 +330,7 @@
                             <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Deadline</th>
                             <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">ITEM & QTY</th>
                             <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Status</th>
-                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase" style="display: none;">Approved By</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Status Produksi</th>
                             <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Approved At</th>
                             <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Detail</th>
                             <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Step</th>
@@ -482,15 +482,20 @@
                                     <p class="font-bold text-lg text-gray-900">${data.quantity} Pcs</p>
                                 </div>
 
-                                ${data.spreadsheet_link || data.design_link ? `
+                                <div class="bg-gray-50 rounded-lg p-4">
+                                    <p class="text-sm text-gray-600 mb-1">Jenis Finishing</p>
+                                    <p class="font-semibold text-gray-900">${data.finishing_type || '-'}</p>
+                                </div>
+
+                                ${data.spreadsheet_link || data.design_link || data.attachment_file ? `
                                 <div class="col-span-2 bg-blue-50 rounded-lg p-4 border-l-4 border-blue-500">
                                     <p class="text-sm font-semibold text-gray-700 mb-3">
-                                        <i class="fas fa-link mr-2"></i>Link Spesifikasi Item
+                                        <i class="fas fa-link mr-2"></i>Link Spesifikasi Item & File Attachment
                                     </p>
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                                         ${data.spreadsheet_link ? `
                                         <div class="bg-white rounded-lg p-3 shadow-sm">
-                                            <p class="text-xs text-gray-500 mb-2">Link Spreadsheet Ukuran</p>
+                                            <p class="text-xs text-gray-500 mb-2">Link Spreadsheet/Excel</p>
                                             <a href="${data.spreadsheet_link}" target="_blank" 
                                                class="inline-flex items-center px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-sm rounded transition w-full justify-center">
                                                 <i class="fas fa-external-link-alt mr-2"></i>Buka Link
@@ -499,11 +504,25 @@
                                         ` : ''}
                                         ${data.design_link ? `
                                         <div class="bg-white rounded-lg p-3 shadow-sm">
-                                            <p class="text-xs text-gray-500 mb-2">Link PPT Desain</p>
+                                            <p class="text-xs text-gray-500 mb-2">Link PPT/Desain</p>
                                             <a href="${data.design_link}" target="_blank" 
                                                class="inline-flex items-center px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded transition w-full justify-center">
                                                 <i class="fas fa-external-link-alt mr-2"></i>Buka Link
                                             </a>
+                                        </div>
+                                        ` : ''}
+                                        ${data.attachment_files && data.attachment_files.length > 0 ? `
+                                        <div class="bg-white rounded-lg p-3 shadow-sm col-span-3">
+                                            <p class="text-xs text-gray-500 mb-2">File Attachments (${data.attachment_files.length})</p>
+                                            <div class="space-y-2">
+                                                ${data.attachment_files.map((file, index) => `
+                                                    <a href="/storage/posm-attachments/${file}" target="_blank" download
+                                                       class="flex items-center px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded transition">
+                                                        <i class="fas fa-download mr-2"></i>
+                                                        <span class="flex-1 truncate">File ${index + 1}: ${file}</span>
+                                                    </a>
+                                                `).join('')}
+                                            </div>
                                         </div>
                                         ` : ''}
                                     </div>
@@ -606,46 +625,150 @@
             }
         }
 
-        // Direct approve function - approve with completed status
+        // Direct approve function - simple approval without vendor assignment
         function approveRequestDirectly(requestId) {
-            if (confirm('Apakah Anda yakin ingin menyetujui permintaan ini?')) {
-                const button = event.target;
-                button.disabled = true;
-                button.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Proses...';
-                
-                fetch(`/designer/requests/${requestId}/approval`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken,
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        action: 'approve',
-                        production_status: 'completed'
-                    })
-                })
-                .then(response => response.json())
-                .then(result => {
-                    if (result.success) {
-                        showNotification('success', 'Permintaan berhasil disetujui!');
-                        setTimeout(() => {
-                            loadPendingRequests();
-                            loadCompletedRequests();
-                        }, 1000);
-                    } else {
-                        showNotification('error', result.message || 'Gagal menyetujui permintaan');
-                        button.disabled = false;
-                        button.innerHTML = '✓ Selesai';
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    showNotification('error', 'Terjadi kesalahan saat menyetujui permintaan');
-                    button.disabled = false;
-                    button.innerHTML = '✓ Selesai';
-                });
+            if (!confirm('Apakah Anda yakin ingin menyetujui permintaan ini?')) {
+                return;
             }
+            
+            fetch(`/designer/requests/${requestId}/approval`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    action: 'approve'
+                    // production_status will be set when vendor is assigned or marked complete
+                    // No assigned_vendor_id - will be assigned in separate step
+                })
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    showNotification('success', 'Permintaan berhasil disetujui! Silakan assign vendor di tab Approved.');
+                    setTimeout(() => {
+                        loadPendingRequests();
+                        loadCompletedRequests();
+                    }, 1000);
+                } else {
+                    showNotification('error', result.message || 'Gagal menyetujui permintaan');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('error', 'Terjadi kesalahan saat menyetujui permintaan');
+            });
+        }
+
+        function closeVendorSelectModal() {
+            const modal = document.getElementById('vendorSelectModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // New function: Assign vendor to approved request (To Vendor step)
+        function assignVendorToRequest(requestId) {
+            // Fetch vendor list and show modal
+            fetch('/api/vendors', {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    const vendors = result.data;
+                    const modalHtml = `
+                        <div id="vendorSelectModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: flex;">
+                            <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-xl">
+                                <div class="mb-4">
+                                    <h3 class="text-lg font-bold text-blue-600 mb-3">
+                                        <i class="fas fa-truck mr-2"></i>Assign Vendor
+                                    </h3>
+                                    <p class="text-sm text-gray-600 mb-3">Pilih vendor untuk produksi POSM ini:</p>
+                                    <select id="vendor-select-${requestId}" 
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                        <option value="">-- Pilih Vendor --</option>
+                                        ${vendors.map(vendor => `
+                                            <option value="${vendor.id}">${vendor.name}</option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+                                <div class="flex gap-3 justify-end">
+                                    <button onclick="closeVendorSelectModal()" 
+                                            class="px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-800 rounded-lg font-semibold transition">
+                                        Batal
+                                    </button>
+                                    <button onclick="confirmVendorAssignment(${requestId})" 
+                                            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition">
+                                        <i class="fas fa-check mr-1"></i>Assign Vendor
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    document.body.insertAdjacentHTML('beforeend', modalHtml);
+                } else {
+                    showNotification('error', 'Gagal memuat daftar vendor');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('error', 'Terjadi kesalahan saat memuat vendor');
+            });
+        }
+
+        function confirmVendorAssignment(requestId) {
+            const vendorSelect = document.getElementById(`vendor-select-${requestId}`);
+            const vendorId = vendorSelect.value;
+            
+            if (!vendorId) {
+                showNotification('error', 'Silakan pilih vendor terlebih dahulu');
+                return;
+            }
+            
+            const button = event.target;
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Proses...';
+            
+            fetch(`/designer/requests/${requestId}/approval`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    action: 'approve',
+                    production_status: 'start_produce',
+                    assigned_vendor_id: vendorId
+                })
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    closeVendorSelectModal();
+                    showNotification('success', 'Vendor berhasil di-assign!');
+                    setTimeout(() => {
+                        loadCompletedRequests();
+                    }, 1000);
+                } else {
+                    showNotification('error', result.message || 'Gagal assign vendor');
+                    button.disabled = false;
+                    button.innerHTML = '<i class="fas fa-check mr-1"></i>Assign Vendor';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('error', 'Terjadi kesalahan saat assign vendor');
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-check mr-1"></i>Assign Vendor';
+            });
         }
 
         // Direct reject function - show rejection form
@@ -781,36 +904,42 @@
 
         // Set production status from Step modal
         function setProductionStatusFromStep(requestId, status) {
-            const statusText = status === 'start_produce' ? 'to Vendor' : 'Selesai';
-            
-            if (confirm(`Ubah status menjadi: ${statusText}?`)) {
-                fetch(`/designer/requests/${requestId}/production`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken,
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        production_status: status
+            if (status === 'start_produce') {
+                // Close step modal first
+                closeStepModal();
+                // Show vendor assignment modal
+                assignVendorToRequest(requestId);
+            } else if (status === 'completed') {
+                // Mark as completed
+                if (confirm('Tandai sebagai Selesai?')) {
+                    fetch(`/designer/requests/${requestId}/production`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            production_status: status
+                        })
                     })
-                })
-                .then(response => response.json())
-                .then(result => {
-                    if (result.success) {
-                        showNotification('success', `Status berhasil diubah menjadi ${statusText}`);
-                        closeStepModal();
-                        setTimeout(() => {
-                            loadCompletedRequests();
-                        }, 1000);
-                    } else {
-                        showNotification('error', result.message || 'Gagal mengubah status');
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    showNotification('error', 'Terjadi kesalahan saat mengubah status');
-                });
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.success) {
+                            showNotification('success', 'Status berhasil diubah menjadi Selesai');
+                            closeStepModal();
+                            setTimeout(() => {
+                                loadCompletedRequests();
+                            }, 1000);
+                        } else {
+                            showNotification('error', result.message || 'Gagal mengubah status');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('error', 'Terjadi kesalahan saat mengubah status');
+                    });
+                }
             }
         }
 
@@ -1086,7 +1215,7 @@
                                         <div class="flex gap-2" id="approval-buttons-${request.id}">
                                             <button onclick="approveRequestDirectly(${request.id})" 
                                                     class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
-                                                ✓ Selesai
+                                                ✓ ACC
                                             </button>
                                             <button onclick="rejectRequestDirectly(${request.id})" 
                                                     class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
@@ -1151,7 +1280,7 @@
                             const productionBadge = request.production_status === 'start_produce'
                                 ? '<span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-full"><i class="fas fa-play mr-1"></i>Produksi Dimulai</span>'
                                 : request.production_status === 'completed'
-                                ? '<span class="px-3 py-1 bg-green-100 text-green-800 text-xs font-bold rounded-full"><i class="fas fa-check-double mr-1"></i>Selesai</span>'
+                                ? '<span class="px-4 py-2 bg-green-600 text-white text-xs font-bold rounded-lg shadow-md"><i class="fas fa-check-circle mr-1"></i>✓ SELESAI</span>'
                                 : '<span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs font-bold rounded-full">Belum Produksi</span>';
                             
                             const approvedAt = request.approved_at ? new Date(request.approved_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
@@ -1184,7 +1313,7 @@
                                     <td class="px-4 py-3 whitespace-nowrap">
                                         ${statusBadge}
                                     </td>
-                                    <td class="px-4 py-3 whitespace-nowrap" style="display: none;">
+                                    <td class="px-4 py-3 whitespace-nowrap">
                                         ${productionBadge}
                                     </td>
                                     <td class="px-4 py-3 whitespace-nowrap text-gray-700 text-sm">
@@ -1200,10 +1329,10 @@
                                         </button>
                                     </td>
                                     <td class="px-4 py-3 whitespace-nowrap">
-                                        <button onclick="viewStep(${request.id})" 
-                                                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
-                                            <i class="fas fa-tasks mr-1"></i>Step
-                                        </button>
+                                        ${request.production_status === 'completed' 
+                                            ? '<button class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-semibold cursor-not-allowed opacity-75" disabled><i class="fas fa-check-circle mr-1"></i>Selesai</button>'
+                                            : `<button onclick="viewStep(${request.id})" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition"><i class="fas fa-tasks mr-1"></i>Step</button>`
+                                        }
                                     </td>
                                 </tr>
                             `;

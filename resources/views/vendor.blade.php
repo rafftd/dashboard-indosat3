@@ -181,6 +181,29 @@
                     <div class="form-group">
                         <label class="form-label">
                             <svg class="icon-small" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            Request POSM *
+                        </label>
+                        <select name="posm_request_id" class="form-input" required style="cursor: pointer;">
+                            <option value="">-- Pilih Request yang akan dikirim --</option>
+                            @foreach($productionTasks as $task)
+                                <option value="{{ $task->id }}" {{ old('posm_request_id') == $task->id ? 'selected' : '' }}>
+                                    {{ $task->branch }} - {{ $task->posm_type }} ({{ $task->requester_name }}) - Deadline: {{ \Carbon\Carbon::parse($task->deadline)->format('d/m/Y') }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <p style="font-size: 0.75rem; color: #6b7280; margin-top: 0.5rem;">
+                            <i class="fas fa-info-circle"></i> Pilih request POSM yang akan Anda kirimkan
+                        </p>
+                        @error('posm_request_id')
+                            <span class="error-message">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <svg class="icon-small" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                             </svg>
                             Nama Vendor *
@@ -277,8 +300,22 @@
                         
                         <!-- Camera Preview -->
                         <div id="fotoCameraContainer" class="mb-4">
-                            <video id="fotoCameraPreview" autoplay playsinline style="width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; background: #000; display: none;"></video>
-                            <canvas id="fotoCanvas" style="width: 100%; max-height: 300px; border-radius: 8px; border: 2px solid #10b981; display: none;"></canvas>
+                            <video id="fotoCameraPreview" autoplay playsinline class="w-full max-w-md rounded-lg border-2 border-gray-300 bg-black" style="display: none;"></video>
+                            <canvas id="fotoCanvas" class="w-full max-w-md rounded-lg border-2 border-green-500" style="display: none;"></canvas>
+                        </div>
+
+                        <!-- Camera Selection -->
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.5rem;">
+                                <i class="fas fa-video" style="margin-right: 0.25rem;"></i>Pilih Kamera
+                            </label>
+                            <select id="fotoCameraSelect" style="width: 100%; max-width: 28rem; padding: 0.5rem 1rem; border: 1px solid #d1d5db; border-radius: 8px; outline: none; transition: all 0.2s;">
+                                <option value="environment">📷 Kamera Belakang</option>
+                                <option value="user">🤳 Kamera Depan</option>
+                            </select>
+                            <p style="font-size: 0.75rem; color: #6b7280; margin-top: 0.25rem;">
+                                <i class="fas fa-info-circle" style="margin-right: 0.25rem;"></i>Foto akan diambil langsung dari kamera
+                            </p>
                         </div>
 
                         <!-- Camera Controls -->
@@ -363,18 +400,43 @@
     const retakeFotoBtn = document.getElementById('retakeFotoBtn');
     const fotoCameraPreview = document.getElementById('fotoCameraPreview');
     const fotoCanvas = document.getElementById('fotoCanvas');
+    const fotoCameraSelect = document.getElementById('fotoCameraSelect');
+
+    // Detect if device is mobile
+    function isMobileDevice() {
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    }
 
     // Start Camera untuk Foto Resi
     startFotoBtn.addEventListener('click', async function() {
         try {
-            // Request camera access
-            fotoCameraStream = await navigator.mediaDevices.getUserMedia({ 
-                video: { 
-                    facingMode: 'environment', // Use back camera on mobile
-                    width: { ideal: 1920 },
-                    height: { ideal: 1080 }
-                } 
-            });
+            // Get selected camera mode
+            const selectedCamera = fotoCameraSelect.value;
+            
+            // Set resolution based on device type
+            const isMobile = isMobileDevice();
+            const videoConstraints = {
+                facingMode: selectedCamera,
+                width: { ideal: isMobile ? 3840 : 1920 },  // 4K for mobile, Full HD for desktop
+                height: { ideal: isMobile ? 2160 : 1080 }
+            };
+            
+            // Request camera access with fallback
+            try {
+                fotoCameraStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: videoConstraints
+                });
+            } catch (err) {
+                // Fallback: Try without specific facingMode if selected camera not available
+                console.warn('Kamera yang dipilih tidak tersedia, menggunakan kamera default:', err);
+                fotoCameraStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: {
+                        width: { ideal: isMobile ? 3840 : 1920 },
+                        height: { ideal: isMobile ? 2160 : 1080 }
+                    }
+                });
+                alert('ℹ️ Kamera yang dipilih tidak tersedia, menggunakan kamera default.');
+            }
             
             fotoCameraPreview.srcObject = fotoCameraStream;
             fotoCameraPreview.style.display = 'block';
@@ -383,6 +445,7 @@
             startFotoBtn.style.display = 'none';
             captureFotoBtn.style.display = 'flex';
             retakeFotoBtn.style.display = 'none';
+            fotoCameraSelect.disabled = true; // Disable selection while camera is active
         } catch (error) {
             console.error('Error accessing camera:', error);
             alert('❌ Tidak dapat mengakses kamera. Pastikan Anda memberikan izin akses kamera.');
@@ -423,7 +486,12 @@
     retakeFotoBtn.addEventListener('click', function() {
         fotoCanvas.style.display = 'none';
         capturedFotoBlob = null;
-        startFotoBtn.click(); // Restart camera
+        fotoCameraSelect.disabled = false; // Enable camera selection for retake
+        
+        // Show start button again, don't auto-start camera
+        startFotoBtn.style.display = 'flex';
+        retakeFotoBtn.style.display = 'none';
+        captureFotoBtn.style.display = 'none';
     });
 
     // Form Submission

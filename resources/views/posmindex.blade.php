@@ -732,6 +732,8 @@
                 
                 if (result.success) {
                     const data = result.data;
+                    const vendorShipments = result.vendor_shipments || [];
+                    
                     document.getElementById('modalContent').innerHTML = `
                         <div class="grid grid-cols-2 gap-4">
                             <div>
@@ -745,7 +747,7 @@
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Lokasi Pemasangan</label>
-                                <p class="mt-1 text-sm text-gray-900">${data.site_name}</p>
+                                <p class="mt-1 text-sm text-gray-900">${data.site_name || '-'}</p>
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Deadline</label>
@@ -767,30 +769,97 @@
                                 <label class="block text-sm font-medium text-gray-700">Quantity</label>
                                 <p class="mt-1 text-sm text-gray-900">${data.quantity}</p>
                             </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Jenis Finishing</label>
+                                <p class="mt-1 text-sm text-gray-900">${data.finishing_type || '-'}</p>
+                            </div>
                             <div class="col-span-2">
                                 <label class="block text-sm font-medium text-gray-700">Elemen Wajib</label>
                                 <p class="mt-1 text-sm text-gray-900">${data.mandatory_elements}</p>
                             </div>
                             
+                            ${vendorShipments.length > 0 ? `
+                            <div class="col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-shipping-fast mr-1"></i>Nomor Resi Pengiriman (${vendorShipments.length})
+                                </label>
+                                <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+                                    <div class="space-y-3">
+                                        ${vendorShipments.map((shipment, index) => `
+                                            <div class="bg-white rounded-lg p-3 shadow-sm border border-green-100">
+                                                <div class="flex items-start gap-3">
+                                                    <div class="flex-shrink-0 w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold text-sm">
+                                                        ${index + 1}
+                                                    </div>
+                                                    <div class="flex-1">
+                                                        <div class="flex items-center gap-2 mb-1">
+                                                            <span class="font-semibold text-gray-900 text-lg">${shipment.resi_pengiriman}</span>
+                                                            <span class="px-2 py-1 text-xs font-semibold rounded ${shipment.status === 'Selesai' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}">
+                                                                ${shipment.status}
+                                                            </span>
+                                                        </div>
+                                                        <p class="text-sm text-gray-600">
+                                                            <i class="fas fa-store mr-1"></i>Vendor: ${shipment.nama_vendor}
+                                                        </p>
+                                                        <p class="text-xs text-gray-500 mt-1">
+                                                            <i class="fas fa-calendar mr-1"></i>Dikirim: ${new Date(shipment.tanggal_pengiriman).toLocaleDateString('id-ID', {
+                                                                day: '2-digit',
+                                                                month: 'long',
+                                                                year: 'numeric'
+                                                            })}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                            ` : (data.status === 'approved' || data.status === 'completed' ? `
+                            <div class="col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-shipping-fast mr-1"></i>Nomor Resi Pengiriman
+                                </label>
+                                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200 text-center">
+                                    <i class="fas fa-box-open text-gray-300 text-3xl mb-2"></i>
+                                    <p class="text-sm text-gray-500">Belum ada pengiriman dari vendor</p>
+                                </div>
+                            </div>
+                            ` : '')}
+                            
                             <div class="col-span-1">
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Link Spreadsheet Ukuran</label>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Link Spreadsheet/Excel</label>
                                 ${data.spreadsheet_link ? `
-                                    <a href="${data.spreadsheet_link}" target="_blank" class="inline-flex items-center px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm rounded transition">
+                                    <a href="${data.spreadsheet_link}" target="_blank" class="inline-flex items-center px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-sm rounded transition">
                                         <i class="fas fa-external-link-alt mr-2"></i>
                                         Buka Link
                                     </a>
-                                ` : '<p class="text-sm text-gray-400 italic">Opsional - Link Google Spreadsheet</p>'}
+                                ` : '<p class="text-sm text-gray-400 italic">Tidak ada link</p>'}
                             </div>
                             
                             <div class="col-span-1">
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Link PPT Desain</label>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Link PPT/Desain</label>
                                 ${data.design_link ? `
-                                    <a href="${data.design_link}" target="_blank" class="inline-flex items-center px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm rounded transition">
+                                    <a href="${data.design_link}" target="_blank" class="inline-flex items-center px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded transition">
                                         <i class="fas fa-external-link-alt mr-2"></i>
                                         Buka Link
                                     </a>
-                                ` : '<p class="text-sm text-gray-400 italic">Opsional - Link Google Slides/PPT/Canva</p>'}
+                                ` : '<p class="text-sm text-gray-400 italic">Tidak ada link</p>'}
                             </div>
+                            
+                            ${data.attachment_files && data.attachment_files.length > 0 ? `
+                            <div class="col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">File Attachments (${data.attachment_files.length})</label>
+                                <div class="space-y-2">
+                                    ${data.attachment_files.map((file, index) => `
+                                        <a href="/storage/posm-attachments/${file}" target="_blank" download class="flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded transition">
+                                            <i class="fas fa-download mr-2"></i>
+                                            <span class="flex-1 truncate">File ${index + 1}: ${file}</span>
+                                        </a>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
                             ${data.notes ? `
                             <div class="col-span-2">
                                 <label class="block text-sm font-medium text-gray-700">Catatan</label>

@@ -1,0 +1,370 @@
+BAB IV
+IMPLEMENTASI SISTEM
+
+
+4.1 Implementasi Dari Perancangan Sistem Desain
+
+Pada bab ini akan diuraikan implementasi dari sistem Dashboard Manajemen POSM/Matpro Indosat yang telah dirancang pada bab sebelumnya. Implementasi dibagi ke dalam beberapa komponen utama, meliputi implementasi arsitektur sistem desain, struktur organisasi kode sumber, dan implementasi antarmuka pengguna.
+
+Sistem Dashboard Manajemen POSM/Matpro Indosat dibangun menggunakan pola arsitektur MVC (Model-View-Controller) untuk memastikan separasi yang jelas antara lapisan data, presentasi, dan logika aplikasi. Arsitektur ini dipilih karena kemampuannya dalam menyediakan struktur yang terorganisir dan mudah dipelihara untuk aplikasi dengan kompleksitas tinggi.
+
+Model berfungsi sebagai lapisan data yang mengelola seluruh entitas dalam sistem. Lapisan ini mencakup pengelolaan data permintaan POSM, purchase order, vendor shipment, matpro receipts, dan manajemen pengguna dengan sistem role-based. Model bertanggung jawab atas validasi data, relasi antar entitas, dan komunikasi dengan database PostgreSQL melalui Eloquent ORM.
+
+View berperan sebagai lapisan presentasi yang menampilkan informasi kepada pengguna melalui antarmuka yang interaktif dan responsif. Komponen ini mencakup formulir input permintaan POSM, dashboard approval designer, interface vendor untuk upload resi, panel admin untuk purchase order, serta berbagai laporan dan visualisasi data. View diimplementasikan menggunakan Blade Template Engine yang terintegrasi dengan Tailwind CSS untuk styling yang modern dan responsif.
+
+Controller berfungsi sebagai orchestrator yang mengatur alur komunikasi antara Model dan View. Lapisan ini menangani logika bisnis aplikasi, memproses request dari pengguna, mengelola approval workflow, assignment vendor, tracking pengiriman, dan menentukan respons yang tepat berdasarkan aturan bisnis yang berlaku. Controller juga bertanggung jawab atas autentikasi dan autorisasi berbasis role.
+
+Alur kerja implementasi sistem desain dimulai dari View di sisi pengguna. Ketika pengguna melakukan aksi terhadap aplikasi, seperti membuat permintaan POSM baru, menyetujui atau menolak permintaan sebagai designer, mengupload resi pengiriman sebagai vendor, atau mengelola purchase order sebagai admin, View akan mengirimkan request HTTP melalui routing ke fungsi yang sesuai di controller backend.
+
+Controller kemudian memproses request tersebut berdasarkan logika bisnis yang telah ditentukan. Proses ini melibatkan interaksi dengan Model untuk mengambil atau memanipulasi data. Model bertugas berkomunikasi dengan database PostgreSQL, mengambil data permintaan POSM, menyimpan data baru, memperbarui status approval, menyimpan informasi pengiriman, atau melakukan operasi lain sesuai kebutuhan bisnis.
+
+Hasil yang diperoleh dari Model akan dikembalikan ke Controller, yang kemudian mengarahkan data tersebut ke View yang sesuai. View menerima data tersebut dan menampilkannya kepada pengguna dalam bentuk antarmuka yang telah dirancang. Pendekatan ini memudahkan pengembangan fitur tambahan di masa depan, seperti notifikasi real-time, ekspor data laporan, integrasi GPS tracking, serta memungkinkan integrasi lebih lanjut dengan sistem inventory atau ERP jika diperlukan.
+
+Implementasi sistem menggunakan Laravel Framework sebagai backend yang mengikuti prinsip MVC pattern. Laravel dipilih karena menyediakan Eloquent ORM untuk manajemen database yang efisien, routing system yang powerful, middleware untuk autentikasi dan autorisasi berbasis role, serta ekosistem yang matang dan banyak digunakan dalam industri. Frontend dikembangkan menggunakan Blade Template Engine dengan integrasi Tailwind CSS untuk styling dan JavaScript dengan AJAX untuk interaksi dinamis tanpa reload halaman.
+
+Pemilihan teknologi ini didasarkan pada kebutuhan pengembangan aplikasi web modern yang memerlukan performa tinggi, keamanan yang kuat, dan skalabilitas yang baik. Alur kerja implementasi dimulai ketika pengguna berinteraksi dengan View melalui browser. Setiap aksi pengguna, seperti registrasi permintaan POSM baru, approval designer, assignment vendor, upload resi pengiriman, atau upload bukti penerimaan matpro, akan memicu pengiriman HTTP request dengan method GET, POST, PUT, atau DELETE ke endpoint yang sesuai.
+
+Controller menerima request tersebut dan melakukan validasi input menggunakan Laravel Validation Rules, otorisasi pengguna berdasarkan role (Markom Branch, Designer, Vendor, Admin, Sofie), serta menjalankan logika bisnis yang diperlukan seperti workflow approval, status tracking, dan foreign key relationship management. Proses validasi ini memastikan integritas data dan keamanan sistem dari input yang tidak valid atau berbahaya.
+
+Model berkomunikasi dengan database PostgreSQL melalui Eloquent ORM untuk menjalankan operasi CRUD (Create, Read, Update, Delete), mengelola relasi one-to-many dan many-to-one antar tabel, serta mengembalikan hasil ke Controller. Penggunaan ORM ini mencegah SQL injection dan mempermudah pengelolaan query database yang kompleks.
+
+Controller kemudian memformat respons yang sesuai baik dalam bentuk JSON untuk AJAX request maupun redirect dengan session flash message untuk operasi form submission, dan mengirimkannya kembali ke View untuk ditampilkan kepada pengguna. Respons ini memberikan feedback yang jelas kepada pengguna mengenai hasil operasi yang dilakukan.
+
+Pendekatan arsitektur ini memungkinkan pengembangan fitur tambahan secara modular. Beberapa kemungkinan pengembangan di masa depan antara lain integrasi dengan sistem notifikasi email atau WhatsApp untuk memberikan notifikasi real-time kepada pengguna, export data ke berbagai format seperti Excel, PDF, atau CSV untuk keperluan pelaporan, implementasi dashboard analytics dengan grafik dan chart untuk visualisasi data yang lebih informatif, integrasi GPS tracking untuk monitoring pengiriman secara real-time, integrasi dengan sistem inventory management untuk tracking stok POSM, implementasi barcode atau QR code scanning untuk tracking yang lebih efisien, serta audit trail dan logging system yang komprehensif untuk keperluan audit dan security.
+
+
+4.2 Struktur Kerangka Kode Sumber
+
+Kode sumber aplikasi diorganisir mengikuti struktur standar Laravel Framework yang terstruktur dan modular untuk mendukung pengembangan aplikasi web yang scalable dan maintainable. Struktur ini memisahkan berbagai komponen aplikasi berdasarkan fungsinya, mulai dari routing, controllers, models, views, hingga konfigurasi dan assets. Berikut adalah penjelasan detail struktur direktori aplikasi beserta fungsi masing-masing komponen.
+
+4.2.1 Direktori app
+Direktori app merupakan direktori inti aplikasi yang berisi seluruh logika bisnis aplikasi yang diorganisir berdasarkan layer MVC.
+
+4.2.1.1 Direktori app/Http/Controllers
+Direktori ini mengandung controller classes yang menangani HTTP request dan response untuk semua operasi bisnis aplikasi. Controllers yang diimplementasikan meliputi AuthController untuk autentikasi, POSMRequestController untuk CRUD permintaan POSM, DesignerController untuk approval workflow, VendorController dan VendorShipmentController untuk manajemen vendor dan upload resi, AdminPurchaseOrderController dan SofiePurchaseOrderController untuk manajemen purchase order, serta UserController untuk manajemen user.
+
+4.2.1.2 Direktori app/Models
+Direktori ini menyimpan Eloquent Model yang merepresentasikan tabel database dan relasi antar tabel. Models utama mencakup User untuk manajemen pengguna dengan role-based access control, POSMRequest untuk permintaan POSM dengan approval workflow, VendorShipment untuk tracking pengiriman dengan foreign key ke POSM request, PurchaseOrder dan POItem untuk manajemen purchase order, serta MatproReceipt untuk bukti penerimaan barang.
+
+4.2.1.3 Direktori app/Providers
+Direktori ini mengandung service providers untuk bootstrapping aplikasi seperti AppServiceProvider yang mengelola registrasi services dan binding dependencies.
+
+4.2.2 Direktori bootstrap
+Direktori ini berisi file untuk bootstrapping framework Laravel yang menginisialisasi aplikasi dan load service providers yang diperlukan untuk menjalankan sistem.
+
+4.2.3 Direktori config
+Direktori ini menyimpan semua file konfigurasi aplikasi seperti app configuration, authentication, database connection PostgreSQL, filesystems, logging, mail service, dan session management yang memisahkan configuration dari kode aplikasi.
+
+4.2.4 Direktori database
+Direktori ini mengandung file-file untuk manajemen database yang mencakup migrations untuk version control schema database, seeders untuk populate data initial, dan factories untuk generate dummy data testing. Migration files yang diimplementasikan antara lain create users table dengan role, create posm_requests table, create vendor_shipments table, create purchase_orders table, add posm_request_id foreign key, dan migrations lainnya untuk mendukung workflow sistem.
+
+4.2.5 Direktori public
+Direktori ini merupakan document root yang accessible dari web server dan berisi entry point aplikasi (index.php), compiled CSS files dari Tailwind, JavaScript files untuk AJAX dan interactivity, static images seperti logo Indosat, dan symbolic link storage untuk uploaded files.
+
+4.2.6 Direktori resources
+Direktori ini mengandung file-file frontend sebelum compilation termasuk Blade template files untuk semua halaman (login, dashboard role-specific, forms), CSS source files, dan JavaScript source files untuk AJAX handlers dan validasi.
+
+4.2.7 Direktori routes
+Direktori ini mendefinisikan routing aplikasi yang memetakan URL ke controller. File web.php berisi semua HTTP routes yang diorganisir berdasarkan authentication dan role-based access control untuk masing-masing role.
+
+4.2.8 Direktori storage
+Direktori ini merupakan penyimpanan file-file aplikasi yang di-generate atau diupload. Subdirektori app/public berisi uploaded files seperti posm-attachments, resi-photos, gps-screenshots, dan matpro-receipts. Subdirektori framework berisi cache dan compiled views. Subdirektori logs berisi application logs untuk debugging dan monitoring.
+
+4.2.9 Direktori tests
+Direktori ini berisi automated tests untuk memastikan quality code, termasuk Feature tests untuk integration testing dan Unit tests untuk testing individual components.
+
+4.2.10 Direktori vendor
+Direktori ini berisi third-party packages yang di-install via Composer seperti Laravel Framework core, Laravel UI, Guzzle HTTP client, PHPUnit testing framework, dan dependencies lainnya.
+
+4.2.11 Root Files
+File-file konfigurasi dan entry points di root directory mencakup .env untuk environment configuration, artisan untuk CLI commands, composer.json untuk PHP dependencies, package.json untuk Node.js dependencies, dan vite.config.js untuk asset bundling.
+
+Struktur kerangka kode sumber ini memberikan beberapa keunggulan utama. Separation of Concerns memastikan setiap layer (Model, View, Controller) terpisah dengan jelas sehingga memudahkan development dan maintenance. Scalability memungkinkan penambahan fitur baru tanpa merusak struktur existing karena organisasi code yang modular. Maintainability dicapai melalui kode yang terorganisir dengan baik sehingga mudah di-maintain dan di-debug ketika terjadi issues. Security dijaga dengan menempatkan file konfigurasi dan sensitive data di luar public directory sehingga tidak accessible dari web. Testing difasilitasi oleh struktur yang jelas yang memudahkan penulisan automated tests untuk setiap component. Reusability memungkinkan components dan models untuk di-reuse di berbagai bagian aplikasi tanpa duplikasi code.
+
+
+4.3 Implementasi Antarmuka Pengguna
+
+Pada sub bab ini akan dijelaskan implementasi antarmuka pengguna sistem Dashboard Manajemen POSM/Matpro Indosat. Sistem ini dirancang untuk mengelola permintaan POSM/Matpro, approval workflow, vendor assignment, tracking pengiriman, dan purchase order management secara terintegrasi dengan role-based access control. Setiap role memiliki interface yang disesuaikan dengan tanggung jawab dan kebutuhan mereka dalam workflow bisnis.
+
+4.3.1 Halaman Autentikasi
+
+4.3.1.1 Halaman Login
+Halaman login merupakan gerbang awal untuk pengguna mengakses sistem. Halaman ini menampilkan form autentikasi dengan input email dan password, validasi frontend dan backend, session management, checkbox remember me, serta redirect otomatis ke dashboard sesuai role setelah login berhasil.
+
+(Gambar 4.1 Halaman Login)
+
+4.3.1.2 Halaman Registrasi
+Halaman registrasi memfasilitasi pendaftaran user baru dengan form input nama, email, password, konfirmasi password, dan pemilihan role (Markom Branch, Designer, Vendor, Admin, Sofie). Sistem melakukan validasi email unique dan password strength sebelum membuat akun baru.
+
+(Gambar 4.2 Halaman Registrasi)
+
+4.3.2 Interface Role Markom Branch
+
+4.3.2.1 Dashboard Markom Branch
+Dashboard utama untuk Markom Branch menampilkan statistik permintaan POSM, tabel daftar permintaan dengan pagination, dan akses ke Purchase Order dari Admin. Tersedia tombol untuk membuat permintaan baru dan upload bukti penerimaan matpro setelah barang diterima.
+
+(Gambar 4.3 Dashboard Markom Branch)
+
+4.3.2.2 Form Buat Permintaan POSM
+Form untuk membuat permintaan baru dengan input informasi branch, detail POSM yang dibutuhkan, informasi pengiriman, upload file attachments (spreadsheet, PPT, foto), dan catatan tambahan. Form mendukung multiple file uploads dan validasi required fields.
+
+(Gambar 4.4 Form Buat Permintaan POSM)
+
+4.3.2.3 Detail Permintaan POSM (Modal)
+Modal detail menampilkan informasi lengkap permintaan termasuk data branch, requester, deadline, alamat pengiriman, spesifikasi POSM, dan daftar resi pengiriman dari vendor dengan tracking number untuk monitoring status pengiriman.
+
+(Gambar 4.5 Detail Permintaan POSM)
+
+4.3.2.4 Delete Permintaan POSM
+Fitur delete untuk menghapus permintaan yang masih berstatus pending dengan confirmation dialog. Permintaan yang sudah diproses (approved, rejected, completed) tidak dapat dihapus untuk menjaga data integrity.
+
+(Gambar 4.6 Delete Permintaan POSM)
+
+4.3.2.5 Upload Bukti Penerimaan Matpro
+Form upload untuk dokumentasi penerimaan barang dengan dropdown pilihan permintaan yang sudah completed, upload multiple photos bukti penerimaan, input tanggal, dan catatan kondisi barang untuk kelengkapan workflow.
+
+(Gambar 4.7 Upload Bukti Penerimaan Matpro)
+
+4.3.3 Interface Role Designer
+
+4.3.3.1 Dashboard Designer
+Dashboard dengan dua tab yaitu "Permintaan Masuk" untuk review permintaan baru dan "Riwayat Approval" untuk tracking permintaan yang sudah diproses. Menampilkan statistik dan tabel permintaan dengan aksi approve, reject, assign vendor, dan update production status.
+
+(Gambar 4.8 Dashboard Designer - Tab Permintaan Masuk)
+(Gambar 4.9 Dashboard Designer - Tab Riwayat Approval)
+
+4.3.3.2 Detail Permintaan Designer (Modal)
+Modal untuk review detail lengkap permintaan sebelum approval atau rejection, menampilkan informasi branch, requester, purpose, POSM type, quantity, elemen wajib, dan file attachments untuk decision making yang informed.
+
+(Gambar 4.10 Detail Permintaan Designer)
+
+4.3.3.3 Approve Permintaan (ACC Button)
+Fitur approval dengan confirmation dialog yang mengupdate status menjadi approved, mencatat approved_by dan approved_at timestamp untuk audit trail dan workflow tracking.
+
+(Gambar 4.11 Approve Permintaan)
+
+4.3.3.4 Reject Permintaan dengan Alasan
+Fitur reject dengan modal form untuk input alasan penolakan minimal 10 karakter. Alasan tersimpan dan dapat dilihat oleh Markom Branch untuk transparency dan feedback yang jelas.
+
+(Gambar 4.12 Reject Permintaan)
+
+4.3.3.5 Manage Production Workflow (Step Button)
+Modal untuk mengelola tahap produksi dengan fitur assign vendor ke production task dan update production status (Start Produce atau Selesai) untuk tracking progress produksi secara real-time.
+
+(Gambar 4.13 Production Workflow Management)
+
+4.3.4 Interface Role Vendor
+
+4.3.4.1 Dashboard Vendor
+Dashboard untuk vendor menampilkan production tasks yang di-assign beserta statistik (Tasks Assigned, In Progress, Completed Shipments) dan riwayat pengiriman dengan foto resi dan GPS screenshot untuk tracking dan dokumentasi.
+
+(Gambar 4.14 Dashboard Vendor)
+
+4.3.4.2 Form Upload Resi Pengiriman
+Form untuk upload bukti pengiriman dengan dropdown request yang di-assign, input nomor resi tracking, informasi vendor dan tanggal, upload foto resi dan GPS screenshot, serta status pengiriman untuk transparency pengiriman.
+
+(Gambar 4.15 Form Upload Resi)
+
+4.3.4.3 Detail Production Task (Modal)
+Modal detail menampilkan spesifikasi lengkap task produksi termasuk POSM type, quantity, alamat pengiriman, deadline, elemen wajib yang harus dipenuhi, dan link ke dokumen referensi desain.
+
+(Gambar 4.16 Detail Production Task Vendor)
+
+4.3.5 Interface Role Admin
+
+4.3.5.1 Dashboard Admin Purchase Order
+Dashboard untuk manajemen Purchase Order dengan statistik (Total PO, Active PO, PO This Month) dan tabel PO dengan informasi nomor, judul, tanggal, RFS date, jenis item, serta aksi CRUD lengkap untuk manajemen PO.
+
+(Gambar 4.17 Dashboard Admin PO)
+
+4.3.5.2 Form Create Purchase Order
+Form untuk membuat PO baru dengan input informasi header PO dan dynamic form repeater untuk multiple items. Mendukung add dan remove items dengan validasi unique nomor PO dan date logic.
+
+(Gambar 4.18 Form Create Purchase Order)
+
+4.3.5.3 Detail Purchase Order (Modal)
+Modal detail menampilkan informasi lengkap Purchase Order dan tabel items dengan kolom nama item, deskripsi, quantity, dan satuan untuk review comprehensive terhadap PO.
+
+(Gambar 4.19 Detail Purchase Order)
+
+4.3.5.4 Edit Purchase Order
+Halaman edit dengan form pre-filled data existing untuk modifikasi informasi PO dan items. Admin dapat edit, add, atau remove items dengan confirmation dialog untuk perubahan penting.
+
+(Gambar 4.20 Edit Purchase Order)
+
+4.3.5.5 Delete Purchase Order
+Fitur delete dengan confirmation dialog 2-step untuk mencegah accidental deletion. Sistem melakukan cascade delete semua items terkait secara atomic untuk data consistency.
+
+(Gambar 4.21 Delete Purchase Order)
+
+4.3.5.6 Export Purchase Order to Excel
+Fitur export data PO ke Excel dengan modal filter periode dan jenis item. File export menghasilkan multiple sheets untuk PO summary dan items detail dengan formatting professional untuk reporting.
+
+(Gambar 4.22 Export Purchase Order)
+
+4.3.6 Interface Role Sofie
+
+4.3.6.1 Dashboard Sofie
+Dashboard dengan read-only access ke Purchase Order menampilkan statistik dan tabel PO identik dengan Admin namun hanya tersedia aksi "Lihat Detail" tanpa Edit atau Delete untuk enforce read-only policy.
+
+(Gambar 4.23 Dashboard Sofie)
+
+4.3.6.2 Detail Purchase Order Sofie (Read-Only)
+Modal detail PO dalam mode read-only menampilkan informasi lengkap Purchase Order dan items. Hanya tersedia button Close dan optional Print atau Export to PDF untuk dokumentasi.
+
+(Gambar 4.24 Detail Purchase Order Sofie)
+Dashboard utama untuk role Markom Branch menampilkan overview lengkap dari semua permintaan POSM yang telah dibuat beserta data Purchase Order dari Admin. Halaman ini dirancang untuk memberikan akses cepat ke informasi penting dan fungsi-fungsi utama yang sering digunakan.
+
+Bagian atas dashboard menampilkan statistik cards yang memberikan ringkasan visual berupa Total Permintaan yang menunjukkan jumlah keseluruhan permintaan yang pernah dibuat, Menunggu Persetujuan yang menampilkan permintaan dengan status pending yang perlu difollow-up, Disetujui yang menunjukkan permintaan yang telah di-approve designer, dan Selesai yang menampilkan permintaan yang telah completed dengan barang diterima.
+
+Tabel permintaan POSM menampilkan data dengan pagination. Kolom yang ditampilkan meliputi nomor urut, waktu request, branch dan keperluan, jenis POSM, quantity, deadline, status dengan badge berwarna, dan aksi. Status badges menggunakan color coding (Pending kuning, Approved hijau, Rejected merah, Completed ungu). Button aksi meliputi View Detail dan Delete (hanya untuk status pending). Dua tombol utama yaitu Buat Permintaan Baru dan Upload Bukti Penerimaan tersedia di header. Tabel Purchase Order dari Admin juga ditampilkan dengan informasi nomor, judul, tanggal, RFS date, dan jenis item.
+
+(Gambar 4.3 Dashboard Markom Branch)
+
+4.3.2.2 Form Buat Permintaan POSM
+Form untuk membuat permintaan baru dengan sections Informasi Branch (branch, requester, telepon, lokasi), Detail Permintaan (tujuan, jenis POSM, quantity, finishing, elemen wajib), Informasi Pengiriman (alamat lengkap, deadline), Link dan Attachment (spreadsheet, PPT, multiple files), dan Catatan Tambahan. Form mendukung upload multiple files dengan preview dan validasi required fields.
+
+(Gambar 4.4 Form Buat Permintaan POSM)
+
+4.3.2.3 Detail Permintaan POSM (Modal)
+Modal menampilkan informasi lengkap permintaan dalam grid layout dua kolom meliputi branch, requester, lokasi, deadline, alamat pengiriman, tujuan, jenis POSM, quantity, finishing, elemen wajib, dan list resi pengiriman dari vendor. Tersedia tombol download untuk attachments dan link eksternal ke spreadsheet dan design. Rejection reason ditampilkan jika permintaan ditolak.
+
+(Gambar 4.5 Detail Permintaan POSM)
+
+4.3.2.4 Delete Permintaan POSM
+Fitur delete dengan icon trash merah yang hanya muncul untuk permintaan berstatus pending. Confirmation dialog muncul sebelum delete dengan pesan jelas. Sistem melakukan soft atau hard delete dengan success/error notification dan auto-refresh tabel.
+
+(Gambar 4.6 Delete Permintaan POSM)
+
+4.3.2.5 Upload Bukti Penerimaan Matpro
+Form upload dengan dropdown pilihan permintaan yang sudah approved/completed, upload multiple photos bukti penerimaan (JPEG/PNG max 5MB), date picker tanggal penerimaan, textarea catatan, dan preview gambar sebelum submit. Validasi tipe dan ukuran file sebelum upload.
+
+(Gambar 4.7 Upload Bukti Penerimaan Matpro)
+
+4.3.3 Interface Role Designer
+
+4.3.3.1 Dashboard Designer
+Dashboard dengan statistik cards (Total Requests, Pending Approval, Urgent Requests, Approved SLA, On Process) dan tab switching antara Permintaan Masuk dan Riwayat Approval. Tab Permintaan Masuk menampilkan tabel dengan Days Left color coding (merah urgent, kuning medium, hijau normal) dan button ACC/Reject. Tab Riwayat Approval menampilkan approved/rejected requests dengan production status badge dan vendor assigned. Tersedia filter, search, dan pagination.
+
+(Gambar 4.8 Dashboard Designer - Tab Permintaan Masuk)
+(Gambar 4.9 Dashboard Designer - Tab Riwayat Approval)
+
+4.3.3.2 Detail Permintaan Designer (Modal)
+Modal detail dengan Request Number prominent, grid layout dua kolom menampilkan Branch Info, Requester, Deadline, Purpose, POSM Type, Quantity, Finishing Type, Elemen Wajib (dengan yellow highlight), Alamat Pengiriman, link to spreadsheet/PPT, dan download buttons untuk attachments. Design responsive untuk decision making yang informed.
+
+(Gambar 4.10 Detail Permintaan Designer)
+
+4.3.3.3 Approve Permintaan (ACC Button)
+Button ACC dengan confirmation dialog melakukan AJAX request untuk update status menjadi approved, set approved_by dan approved_at timestamp, production_status null. Success notification muncul dengan auto-dismiss, auto-refresh tabel, permintaan move ke tab Riwayat Approval.
+
+(Gambar 4.11 Approve Permintaan)
+
+4.3.3.4 Reject Permintaan dengan Alasan
+Button Reject membuka modal form dengan textarea alasan (minimal 10 karakter) dan character counter. AJAX request update status menjadi rejected dengan rejection_reason tersimpan. Alasan dapat dilihat Markom Branch untuk transparency. Auto-refresh tabel setelah rejection.
+
+(Gambar 4.12 Reject Permintaan)
+
+4.3.3.5 Manage Production Workflow (Step Button)
+Modal untuk assign vendor dan update production status. Button Step (hijau disabled jika completed) membuka modal dengan Current Status section, Assign Vendor dropdown, dan Update Status radio buttons (Start Produce/Selesai). Validation mencegah complete jika vendor belum assigned. Auto-refresh setelah update.
+
+(Gambar 4.13 Production Workflow Management)
+
+4.3.4 Interface Role Vendor
+
+4.3.4.1 Dashboard Vendor
+Dashboard dengan statistik (Total Tasks Assigned, Tasks In Progress, Completed Shipments), tabel production tasks yang di-assign, dan riwayat pengiriman dengan foto resi dan GPS screenshot thumbnail (lightbox untuk view full). Button Upload Resi Pengiriman di header. Responsive table design.
+
+(Gambar 4.14 Dashboard Vendor)
+
+4.3.4.2 Form Upload Resi Pengiriman
+Form dengan dropdown pilihan request yang di-assign, input nomor resi, nama vendor (auto-fill), kontak, jenis item, jumlah, alamat (pre-fill editable), date picker, dropdown status pengiriman, upload foto resi dan GPS (JPEG/PNG max 5MB dengan preview), textarea catatan. Foreign key posm_request_id link ke tabel posm_requests. Validation frontend dan backend.
+
+(Gambar 4.15 Form Upload Resi)
+
+4.3.4.3 Detail Production Task (Modal)
+Modal dengan Request Number prominent, grid layout menampilkan Branch, Requester Info, Purpose, POSM Type, Quantity, Finishing Type, Deadline, Alamat Pengiriman lengkap, Elemen Wajib (highlighted), link spreadsheet dan design, download attachments, notes tambahan, dan production status current.
+
+(Gambar 4.16 Detail Production Task Vendor)
+
+4.3.5 Interface Role Admin
+
+4.3.5.1 Dashboard Admin Purchase Order
+Dashboard dengan statistik cards (Total PO, Active PO, PO This Month, Total Items) dan tabel Purchase Orders dengan kolom nomor PO, judul, tanggal, RFS date, jenis item (comma-separated list), total items, dan aksi (Lihat Detail, Edit, Hapus). Button Tambah PO Baru, search bar, date range filter, dan Export to Excel di header. Pagination dengan info entries.
+
+(Gambar 4.17 Dashboard Admin PO)
+
+4.3.5.2 Form Create Purchase Order
+Form dengan Section Informasi PO (Nomor PO unique required, Judul PO, Tanggal PO, RFS Date, Checkbox Jenis Item, Input Jenis Lainnya conditional) dan Section Daftar Item menggunakan Dynamic Form Repeater (Tambah/Hapus item, Nama Item, Deskripsi, Quantity, Satuan). Minimum 1 item required. Validation frontend dan backend, unique nomor PO, date logic validation.
+
+(Gambar 4.18 Form Create Purchase Order)
+
+4.3.5.3 Detail Purchase Order (Modal)
+Modal dengan Nomor PO prominent, grid layout informasi PO (Nomor, Judul, Tanggal, RFS Date, Jenis Item), dan tabel items (Item, Deskripsi, Quantity, Satuan) dengan alternating row colors. Total items count di footer. Button close dan auto-close saat klik luar modal.
+
+(Gambar 4.19 Detail Purchase Order)
+
+4.3.5.4 Edit Purchase Order
+Form pre-filled dengan data existing, struktur sama dengan create. Nomor PO readonly untuk referential integrity. Edit existing items inline, tambah new items, hapus items dengan confirmation. Track changes untuk audit trail. Confirmation dialog jika unsaved changes saat Batal.
+
+(Gambar 4.20 Edit Purchase Order)
+
+4.3.5.5 Delete Purchase Order
+Confirmation dialog 2-step dengan display nomor PO dan jumlah items yang akan dihapus. Cascade delete PO dan semua items secara atomic. AJAX request tanpa reload. Success/error message. Auto-refresh tabel. Soft delete option untuk audit trail.
+
+(Gambar 4.21 Delete Purchase Order)
+
+4.3.5.6 Export Purchase Order to Excel
+Modal filter sebelum export (date range, checkbox jenis item, Include Items option, format Excel/CSV). Export multiple sheets (Sheet 1 PO Summary, Sheet 2 Items Detail optional). Auto-width columns, header styling, filter info di header, generated timestamp. Filename format "PO_Export_YYYYMMDD_HHMMSS.xlsx". Loading indicator dan error handling.
+
+(Gambar 4.22 Export Purchase Order)
+
+4.3.6 Interface Role Sofie
+
+4.3.6.1 Dashboard Sofie
+Dashboard read-only dengan statistik (Total PO, Recent PO, Upcoming RFS, Total Items) dan tabel PO identik dengan Admin. Button aksi hanya Lihat Detail tanpa Edit/Delete. Search, filter date range, dan Export tersedia. Sorting columns, pagination, responsive design. Pure view access untuk role Sofie.
+
+(Gambar 4.23 Dashboard Sofie)
+
+4.3.6.2 Detail Purchase Order Sofie (Read-Only)
+Modal sama dengan Admin detail namun read-only. Menampilkan Nomor PO, Judul, Tanggal, RFS Date, Jenis Item, dan tabel items. Only Button Close, optional Print dan Export This PO to PDF. Read-only state enforced frontend dan backend. All fields non-editable.
+
+(Gambar 4.24 Detail Purchase Order Sofie)
+
+4.3.7 Fitur Global Sistem
+
+4.3.7.1 Navbar dengan Role-Based Menu
+Navbar di seluruh halaman dengan gradient background sesuai role (Pink Markom/Designer/Vendor, Red Admin, Purple Sofie). Logo Indosat, judul "Dashboard Indosat - [Role]", user info (nama, email, role badge), dan logout button. Responsive collapse to hamburger menu di mobile.
+
+4.3.7.2 Pagination Component
+Component reusable dengan Previous/Next buttons (disabled di first/last page), page numbers display dengan current page highlighted, info "Showing X to Y of Z entries", optional jump to page input, dan items per page dropdown (10, 25, 50, 100).
+
+4.3.7.3 Toast Notification System
+Toast muncul top-right corner, auto-dismiss 5 detik dengan fade animation. Manual close button, icon dan color coding per type (green success, red error, blue info, yellow warning). Stacking untuk multiple notifications, smooth slide-in animation.
+
+4.3.7.4 Loading Spinner dan Skeleton
+Spinner di center screen dengan semi-transparent overlay saat fetch/submit. Text "Memuat data..." atau "Sedang memproses...". Skeleton loader untuk tabel dengan shimmer effect. Button loading state dengan spinner untuk prevent double submission.
+
+4.3.7.5 Confirmation Dialog Modal
+Modal untuk operasi penting (delete, approve, reject) dengan overlay semi-transparent, dialog centered. Icon sesuai action, judul clear, message body detail consequence. Button "Ya, Lanjutkan" dan "Batal". Keyboard shortcut Enter/Esc, focus trap di modal.
+
+Implementasi antarmuka pengguna dirancang dengan fokus pada user experience optimal, konsistensi visual, kemudahan navigasi, feedback jelas untuk setiap aksi, dan responsive design. Sistem menerapkan role-based access control ketat, validasi input frontend dan backend, design pattern Laravel best practices dengan separation of concerns, dan penggunaan AJAX untuk interaksi real-time.
+
+Kesimpulan Implementasi Antarmuka
+
+Implementasi antarmuka pengguna sistem Dashboard Manajemen POSM/Matpro Indosat telah dirancang dengan mempertimbangkan berbagai aspek penting untuk menciptakan user experience yang optimal dan sistem yang robust.
+
+User Experience (UX) dioptimalkan melalui interface yang intuitif dengan navigation yang jelas, workflow yang logical sesuai business process, dan feedback yang informatif untuk setiap aksi user baik success maupun error untuk guidance yang baik.
+
+Role-Based Access Control (RBAC) diimplementasikan dengan strict enforcement dimana setiap role memiliki interface dan fitur yang sesuai dengan tanggung jawab mereka. Users tidak memiliki akses ke fitur yang tidak relevan dengan role mereka untuk security dan simplicity. Authorization checks dilakukan di frontend dan backend untuk defense in depth.
+
+Responsive Design memastikan semua halaman responsive dan dapat diakses dari berbagai device termasuk desktop dengan full features, tablet dengan adapted layout, dan mobile dengan optimized touch interface. Layout yang adaptif menggunakan Tailwind CSS breakpoints dan component yang flexible.
+
+Consistency dijaga melalui design pattern yang konsisten di seluruh aplikasi dengan gradient color scheme yang sesuai role untuk visual identity, typography yang jelas dan readable dengan proper hierarchy, spacing yang teratur menggunakan Tailwind spacing scale, dan button styling yang consistent untuk same actions.
+
+Performance dioptimalkan melalui penggunaan AJAX untuk operasi tanpa reload yang memberikan smooth experience, lazy loading untuk gambar dan heavy content untuk faster initial load, pagination untuk data besar untuk prevent overload, dan optimasi query database dengan proper indexing dan eager loading untuk reduce N+1 queries.
+
+Accessibility considerations mencakup semantic HTML dengan proper tags untuk screen readers, keyboard navigation support untuk users yang tidak menggunakan mouse, screen reader friendly dengan ARIA labels dan proper alt text, dan color contrast yang memenuhi standar WCAG untuk visual accessibility.
+
+Security measures yang diimplementasikan meliputi CSRF protection melalui Laravel token untuk prevent cross-site request forgery, XSS prevention dengan proper escaping output untuk prevent script injection, SQL injection protection melalui Eloquent ORM dan prepared statements, file upload validation untuk prevent malicious file upload dengan type dan size checking, dan secure session management dengan proper timeout dan regeneration.
+
+Implementasi antarmuka pengguna ini menghasilkan sistem yang user-friendly dengan interface yang mudah digunakan dan dipahami, secure dengan multiple layers of security controls, scalable dengan architecture yang mendukung growth dan additional features, dan maintainable dengan clean code structure dan reusable components. Sistem ini berhasil mengelola permintaan POSM/Matpro di lingkungan Indosat dengan workflow yang kompleks melibatkan multiple roles dan approval stages secara efisien dan terorganisir.

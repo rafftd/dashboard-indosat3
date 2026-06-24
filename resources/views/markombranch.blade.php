@@ -339,6 +339,18 @@
                                    min="1" value="1"
                                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent">
                         </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Jenis Finishing <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" name="finishing_type" id="finishing_type" required
+                                   placeholder="Masukkan jenis finishing"
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                            <p class="mt-1 text-xs text-gray-500">
+                                <i class="fas fa-info-circle mr-1"></i>Isi jenis finishing yang diinginkan
+                            </p>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -347,22 +359,41 @@
                                 Link Spreadsheet Ukuran
                             </label>
                             <input type="text" name="spreadsheet_link" id="spreadsheet_link"
-                                   placeholder="https://docs.google.com/spreadsheets/..."
+                                   placeholder="Link Google Sheets/Excel/Drive atau lainnya"
                                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent">
                             <p class="mt-1 text-xs text-gray-500">
-                                <i class="fas fa-info-circle mr-1"></i>Opsional - Link Google Spreadsheet
+                                <i class="fas fa-info-circle mr-1"></i>Opsional - Link Google Sheets, Excel Online, Google Drive, atau platform lainnya
                             </p>
                         </div>
                         
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">
-                                Link PPT Desain
+                                Link PPT/Desain
                             </label>
                             <input type="text" name="design_link" id="design_link"
-                                   placeholder="https://docs.google.com/presentation/ atau Canva"
+                                   placeholder="Link Google Slides/PPT/Canva/Drive atau lainnya"
                                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent">
                             <p class="mt-1 text-xs text-gray-500">
-                                <i class="fas fa-info-circle mr-1"></i>Opsional - Link Google Slides/PPT/Canva
+                                <i class="fas fa-info-circle mr-1"></i>Opsional - Link Google Slides, PowerPoint, Canva, Google Drive, atau platform lainnya
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Upload File Attachment (Excel, PPT, PDF, dll) - Maksimal 5 File
+                        </label>
+                        <div class="border-2 border-dashed border-gray-300 rounded-md p-4 hover:border-red-400 transition">
+                            <input type="file" name="attachment_files[]" id="attachment_files" 
+                                   accept=".xlsx,.xls,.pptx,.ppt,.pdf,.doc,.docx,.zip,.rar"
+                                   multiple
+                                   class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
+                            <div id="fileList" class="mt-3 space-y-1"></div>
+                            <p class="mt-2 text-xs text-gray-500">
+                                <i class="fas fa-paperclip mr-1"></i>Opsional - Upload hingga 5 file (Excel, PowerPoint, PDF, Word, ZIP). Max 10MB per file
+                            </p>
+                            <p class="mt-1 text-xs text-gray-400">
+                                Format: .xlsx, .xls, .pptx, .ppt, .pdf, .doc, .docx, .zip, .rar
                             </p>
                         </div>
                     </div>
@@ -499,6 +530,68 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        // Store selected files across multiple selections
+        let selectedFiles = [];
+        const fileInput = document.getElementById('attachment_files');
+        const fileListDiv = document.getElementById('fileList');
+
+        // Handle multiple file selection display
+        fileInput.addEventListener('change', function(e) {
+            const newFiles = Array.from(e.target.files);
+            
+            // Add new files to existing list
+            newFiles.forEach(file => {
+                // Check if file already exists (by name and size)
+                const exists = selectedFiles.some(f => f.name === file.name && f.size === file.size);
+                if (!exists && selectedFiles.length < 5) {
+                    selectedFiles.push(file);
+                }
+            });
+            
+            // Check limit
+            if (selectedFiles.length > 5) {
+                showNotification('error', 'Maksimal 5 file yang dapat diupload');
+                selectedFiles = selectedFiles.slice(0, 5);
+            }
+            
+            // Update DataTransfer with all selected files
+            const dt = new DataTransfer();
+            selectedFiles.forEach(file => dt.items.add(file));
+            fileInput.files = dt.files;
+            
+            // Display all selected files
+            updateFileList();
+        });
+
+        function updateFileList() {
+            fileListDiv.innerHTML = '';
+            selectedFiles.forEach((file, index) => {
+                const fileSize = (file.size / 1024 / 1024).toFixed(2);
+                const fileDiv = document.createElement('div');
+                fileDiv.className = 'flex items-center gap-2 text-xs text-gray-600 bg-gray-50 px-2 py-1 rounded';
+                fileDiv.innerHTML = `
+                    <i class="fas fa-file text-blue-500"></i>
+                    <span class="flex-1">${file.name} (${fileSize} MB)</span>
+                    <button type="button" onclick="removeFile(${index})" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                fileListDiv.appendChild(fileDiv);
+            });
+        }
+
+        // Remove file from selection
+        window.removeFile = function(index) {
+            selectedFiles.splice(index, 1);
+            
+            // Update input files
+            const dt = new DataTransfer();
+            selectedFiles.forEach(file => dt.items.add(file));
+            fileInput.files = dt.files;
+            
+            updateFileList();
+        };
+
         // Form Submission
         document.getElementById('posmForm').addEventListener('submit', async function(e) {
             e.preventDefault();
@@ -534,20 +627,18 @@
             submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Mengirim...';
 
             const formData = new FormData(this);
-            const data = Object.fromEntries(formData.entries());
 
             // Debug: log data yang akan dikirim
-            console.log('Data yang akan dikirim:', data);
+            console.log('Data yang akan dikirim:', Object.fromEntries(formData.entries()));
 
             try {
                 const response = await fetch('{{ route("posm-requests.store") }}', {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                         'Accept': 'application/json'
                     },
-                    body: JSON.stringify(data)
+                    body: formData
                 });
 
                 const result = await response.json();

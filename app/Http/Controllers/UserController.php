@@ -58,4 +58,20 @@ class UserController extends Controller
             ], 500);
         }
     }
+    
+    /**
+     * Get all users with role vendor
+     */
+    public function getVendors()
+    {
+        $vendors = User::where('role', 'vendor')
+            ->select('id', 'name', 'email')
+            ->orderBy('name', 'asc')
+            ->get();
+            
+        return response()->json([
+            'success' => true,
+            'data' => $vendors
+        ]);
+    }
 }

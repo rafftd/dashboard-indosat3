@@ -8,6 +8,7 @@ use App\Http\Controllers\POSMRequestController;
 use App\Http\Controllers\VendorShipmentController;
 use App\Http\Controllers\DesignerController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\VendorController;
 
 // Redirect root to login
 Route::get('/', function () {
@@ -62,5 +63,18 @@ Route::middleware('auth')->group(function () {
         Route::post('/requests/{id}/production', [DesignerController::class, 'updateProductionStatus'])->name('requests.production');
         Route::get('/vendor-shipments', [DesignerController::class, 'vendorShipments'])->name('vendor-shipments');
         Route::get('/vendor-shipments/{id}', [DesignerController::class, 'getVendorShipmentDetail'])->name('vendor-shipments.detail');
+    });
+    
+    // Vendor Production Inbox Routes
+    Route::prefix('vendor')->name('vendor.')->group(function () {
+        Route::get('/production', [VendorController::class, 'index'])->name('production.index');
+        Route::get('/production/{id}', [VendorController::class, 'show'])->name('production.show');
+        Route::get('/matpro-receipts/data', [VendorController::class, 'getMatproReceipts'])->name('matpro-receipts.data');
+        Route::get('/matpro-receipts/{id}', [VendorController::class, 'getMatproReceiptDetail'])->name('matpro-receipts.detail');
+    });
+    
+    // API Routes
+    Route::prefix('api')->name('api.')->group(function () {
+        Route::get('/vendors', [UserController::class, 'getVendors'])->name('vendors');
     });
 });

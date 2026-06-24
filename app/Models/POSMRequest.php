@@ -25,10 +25,12 @@ class POSMRequest extends Model
         'purpose',
         'posm_type',
         'quantity',
+        'finishing_type',
         'custom_size',
         'additional_link',
         'spreadsheet_link',
         'design_link',
+        'attachment_files',
         'mandatory_elements',
         'installation_date',
         'duration_days',
@@ -43,11 +45,13 @@ class POSMRequest extends Model
         'production_status',
         'production_started_at',
         'production_completed_at',
+        'assigned_vendor_id',
     ];
 
     protected $casts = [
         'items' => 'array',
         'attachments' => 'array',
+        'attachment_files' => 'array',
         'installation_date' => 'date',
         'deadline' => 'date',
         'approved_at' => 'datetime',
@@ -69,6 +73,14 @@ class POSMRequest extends Model
     public function approver()
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    /**
+     * Get the assigned vendor
+     */
+    public function assignedVendor()
+    {
+        return $this->belongsTo(User::class, 'assigned_vendor_id');
     }
 
     /**
